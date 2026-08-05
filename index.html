@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Abyssal Descent — Dive I</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600&display=swap');
+
+:root{
+  --deep:#020912;
+  --teal-dark:#04222b;
+  --teal:#0c6472;
+  --cyan:#4fd6e0;
+  --foam:#dff6f2;
+  --gold:#e0c069;
+  --specter:#cfe9e4;
+  --warn:#e05a4f;
+}
+
+*{box-sizing:border-box; -webkit-user-select:none; user-select:none;}
+
+html,body{
+  margin:0; padding:0; height:100%;
+  background:#000;
+  font-family:'Cinzel', serif;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+
+#wrap{
+  position:relative;
+  width:960px; max-width:100vw;
+  aspect-ratio: 960/540;
+  box-shadow: 0 0 0 2px var(--cyan), 0 0 40px 10px rgba(0,0,0,0.9), inset 0 0 80px rgba(0,0,0,0.6);
+  background:#000;
+}
+
+canvas{
+  display:block;
+  width:100%; height:100%;
+  image-rendering:pixelated;
+  background:#000;
+}
+
+.overlay{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center;
+  color:var(--foam);
+  background: radial-gradient(ellipse at center, rgba(4,34,43,0.55) 0%, rgba(1,8,12,0.94) 75%);
+  gap:14px;
+  padding:20px;
+}
+
+.hidden{display:none !important;}
+
+.title{
+  font-family:'Cinzel Decorative', serif;
+  font-weight:900;
+  font-size:clamp(26px,5vw,50px);
+  color:var(--cyan);
+  letter-spacing:3px;
+  text-shadow: 0 0 12px rgba(79,214,224,0.8), 0 0 30px rgba(12,100,114,0.6), 2px 2px 0 #000;
+  margin:0;
+}
+.subtitle{
+  font-size:clamp(11px,2vw,15px);
+  letter-spacing:6px;
+  color:var(--gold);
+  text-transform:uppercase;
+  margin:0 0 10px 0;
+  opacity:0.9;
+}
+.hint{
+  font-size:13px; color:#9fc4c9; letter-spacing:1px; margin-top:6px; line-height:1.9;
+}
+.hint b{color:var(--gold); font-weight:600;}
+
+.blink{
+  animation:blink 1.3s steps(1) infinite;
+  color:var(--gold);
+  font-size:15px;
+  letter-spacing:2px;
+  margin-top:10px;
+}
+@keyframes blink{ 50%{opacity:0;} }
+
+.bubbleOrn{
+  width:26px; height:26px; opacity:0.9; margin-bottom:6px;
+  filter: drop-shadow(0 0 6px var(--cyan));
+}
+
+#hud{
+  position:absolute; top:0; left:0; right:0;
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:10px 14px;
+  font-family:'Cinzel', serif;
+  color:var(--foam);
+  pointer-events:none;
+  text-shadow: 1px 1px 2px #000, 0 0 4px #000;
+  z-index:5;
+}
+.hudBlock{display:flex; flex-direction:column; gap:4px;}
+.hudLabel{font-size:10px; letter-spacing:3px; color:var(--gold); text-transform:uppercase;}
+
+#o2Bar{ width:130px; height:14px; border:1px solid var(--cyan); background:rgba(4,34,43,0.6); position:relative; }
+#o2Fill{ position:absolute; left:0; top:0; bottom:0; width:100%; background:linear-gradient(90deg,#0c6472,#4fd6e0); transition:width 0.15s; }
+
+#hpBar{ width:130px; height:8px; border:1px solid var(--warn); background:rgba(4,34,43,0.6); position:relative; margin-top:2px;}
+#hpFill{ position:absolute; left:0; top:0; bottom:0; width:100%; background:linear-gradient(90deg,#7a1f1f,#e05a4f); transition:width 0.15s; }
+
+#score, #depth, #lives, #flares{font-size:14px; letter-spacing:1px;}
+
+#msgBanner{
+  position:absolute; left:50%; top:14%; transform:translate(-50%,-50%);
+  font-family:'Cinzel Decorative', serif;
+  font-size:19px; color:var(--gold);
+  text-shadow:0 0 10px rgba(0,0,0,0.9), 0 0 18px var(--teal);
+  letter-spacing:3px; text-align:center;
+  opacity:0; pointer-events:none; z-index:6;
+  transition:opacity 0.4s;
+}
+
+#drownFlash{
+  position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(207,233,228,0.0) 0%, rgba(6,20,26,0.0) 100%);
+  pointer-events:none; z-index:7; opacity:0; transition:opacity 0.3s;
+}
+
+button.stoneBtn{
+  font-family:'Cinzel', serif;
+  background:linear-gradient(180deg, var(--teal), var(--teal-dark) 60%, #010608);
+  border:1px solid var(--cyan);
+  color:var(--foam);
+  padding:10px 26px;
+  font-size:14px;
+  letter-spacing:3px;
+  cursor:pointer;
+  text-transform:uppercase;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 3px 8px rgba(0,0,0,0.6);
+}
+button.stoneBtn:hover{ background:linear-gradient(180deg, var(--teal), var(--cyan) 160%); color:#012; }
+button.stoneBtn:active{ transform:translateY(1px); }
+</style>
+</head>
+<body>
+
+<div id="wrap">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <div id="hud">
+    <div class="hudBlock">
+      <div class="hudLabel">Oxygen</div>
+      <div id="o2Bar"><div id="o2Fill"></div></div>
+      <div class="hudLabel" style="margin-top:2px;">Vitae</div>
+      <div id="hpBar"><div id="hpFill"></div></div>
+    </div>
+    <div class="hudBlock" style="align-items:center;">
+      <div class="hudLabel">Score</div>
+      <div id="score">000000</div>
+      <div class="hudLabel" style="margin-top:4px;">Depth</div>
+      <div id="depth">0m</div>
+    </div>
+    <div class="hudBlock" style="align-items:flex-end;">
+      <div class="hudLabel">Flares</div>
+      <div id="flares">00</div>
+      <div class="hudLabel" style="margin-top:6px;">Lives</div>
+      <div id="lives">03</div>
+    </div>
+  </div>
+
+  <div id="msgBanner"></div>
+  <div id="drownFlash"></div>
+
+  <div class="overlay" id="titleScreen">
+    <svg class="bubbleOrn" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="#4fd6e0" stroke-width="2"/><circle cx="17" cy="7" r="2" stroke="#4fd6e0" stroke-width="1.5"/></svg>
+    <div class="subtitle">A Descent Into Silence</div>
+    <h1 class="title">ABYSSAL<br/>DESCENT</h1>
+    <div class="hint">
+      <b>Arrows / WASD</b> — Swim &nbsp;&nbsp; <b>SHIFT</b> — Kick Sprint (burns O₂ fast)<br/>
+      <b>X</b> — Flare Pulse (repels foes) &nbsp;&nbsp; Find tanks before your air runs out<br/>
+      <span style="color:var(--specter);">The pale ones below do not forgive a touch.</span>
+    </div>
+    <div class="blink">— PRESS ENTER TO DIVE —</div>
+  </div>
+
+  <div class="overlay hidden" id="deathScreen">
+    <h1 class="title" style="font-size:36px; color:var(--specter);">THE DEEP<br/>HAS CLAIMED YOU</h1>
+    <div class="hint" id="deathHint">The surface feels so far now...</div>
+    <button class="stoneBtn" id="retryBtn">Surface &amp; Retry</button>
+  </div>
+
+  <div class="overlay hidden" id="winScreen">
+    <div class="subtitle">Dive I Complete</div>
+    <h1 class="title" style="font-size:32px;">THE WRECK<br/>IS FOUND</h1>
+    <div class="hint">Final Score: <span id="finalScore">0</span><br/>Deeper trenches wait, diver...</div>
+    <button class="stoneBtn" id="againBtn">Dive Again</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const cvs = document.getElementById('game');
+const ctx = cvs.getContext('2d');
+const W = cvs.width, H = cvs.height;
+const LEVEL_HEIGHT = 4900;
+const WIN_Y = LEVEL_HEIGHT - 180;
+const SURFACE_Y = 0;
+
+// ---------- Input ----------
+const keys = {};
+window.addEventListener('keydown', e=>{
+  keys[e.code]=true;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight'].includes(e.code)) e.preventDefault();
+  if(e.code==='Enter' && state==='title') startGame();
+  if(e.code==='Enter' && state==='dead') retry();
+  if(e.code==='Enter' && state==='win') retry();
+});
+window.addEventListener('keyup', e=>{ keys[e.code]=false; });
+
+// ---------- Game State ----------
+let state = 'title';
+let camY = 0;
+let frameCount = 0;
+let score = 0;
+let lives = 3;
+let flares = 1;
+let msgTimer = 0;
+let flareBurst = 0; // frames remaining for visual pulse
+let flareStunTimer = 0; // global stun applied to nearby foes at trigger time (handled per-entity)
+
+const player = {
+  x: W/2-11, y: 60, w:22, h:30,
+  vx:0, vy:0,
+  facing:1,
+  o2: 100, maxO2:100,
+  hp: 12, maxHp:12,
+  invuln:0,
+  hurtKnock:0,
+  spawnX: W/2-11, spawnY: 60,
+  tilt:0,
+  bubbleTimer:0
+};
+
+// ---------- Helpers ----------
+function rectsOverlap(a,b){
+  return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+}
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function depthFrac(y){ return clamp(y/LEVEL_HEIGHT, 0, 1); }
+
+function showMsg(text, dur){
+  const el = document.getElementById('msgBanner');
+  el.textContent = text;
+  el.style.opacity = 1;
+  msgTimer = dur||90;
+}
+function addScore(n){ score += n; document.getElementById('score').textContent = String(score).padStart(6,'0'); }
+
+// ---------- Level Content ----------
+// Static obstacles: rock/coral clusters {x,y,w,h}
+const rocks = [];
+(function genRocks(){
+  let y = 300;
+  let i=0;
+  while(y < LEVEL_HEIGHT-260){
+    const side = i%2===0 ? 0 : 1;
+    const w = 90+ (i*37)%70;
+    const x = side===0 ? 10+(i*53)%60 : W-10-w-(i*41)%60;
+    rocks.push({x, y, w, h:46 + (i*23)%40});
+    y += 210 + (i*29)%90;
+    i++;
+  }
+})();
+
+// Pickups generated: oxygen tanks, pearls, flare refills
+const oxyTanks = [];
+const pearls = [];
+const flareItems = [];
+(function genPickups(){
+  let y = 220;
+  let i=0;
+  while(y < LEVEL_HEIGHT-200){
+    const x = 60 + ((i*173)%(W-120));
+    oxyTanks.push({x, y: y, alive:true});
+    y += 260 + (i*17)%70;
+    i++;
+  }
+  y = 160;
+  i=0;
+  while(y < LEVEL_HEIGHT-150){
+    const x = 40 + ((i*211)%(W-80));
+    pearls.push({x, y, alive:true, val: (i%5===0)?300:100});
+    y += 140 + (i*11)%50;
+    i++;
+  }
+  y = 900;
+  i=0;
+  while(y < LEVEL_HEIGHT-300){
+    const x = 80 + ((i*331)%(W-160));
+    flareItems.push({x, y, alive:true});
+    y += 700 + (i*53)%200;
+    i++;
+  }
+})();
+
+// Jellyfish: gentle drifting hazard, present throughout
+const jellies = [];
+(function genJellies(){
+  let y = 260;
+  let i=0;
+  while(y < LEVEL_HEIGHT-220){
+    const x = 80 + ((i*151)%(W-160));
+    jellies.push({x, baseX:x, y, t:Math.random()*10, alive:true});
+    y += 240 + (i*19)%80;
+    i++;
+  }
+})();
+
+// Sharks: patrol horizontally, appear from twilight zone down
+const sharks = [];
+(function genSharks(){
+  let y = 1100;
+  let i=0;
+  while(y < LEVEL_HEIGHT-260){
+    const w = 200 + (i*37)%160;
+    const left = 20 + (i*29)%80;
+    sharks.push({x:left, y, left, right:left+w, vx: 1.3+((i%3)*0.3), alive:true});
+    y += 420 + (i*31)%140;
+    i++;
+  }
+})();
+
+// Death specters: appear from dark zone down, slow homing drift
+const specters = [];
+(function genSpecters(){
+  let y = 1900;
+  let i=0;
+  while(y < LEVEL_HEIGHT-260){
+    const x = 60 + ((i*257)%(W-120));
+    specters.push({x, y, baseY:y, alive:true, stun:0, t:Math.random()*10});
+    y += 380 + (i*41)%160;
+    i++;
+  }
+})();
+
+let particles = []; // bubbles / hit sparks
+
+function spawnBurst(x,y,color,n){
+  for(let i=0;i<(n||6);i++){
+    particles.push({x,y,vx:(Math.random()-0.5)*4, vy:(Math.random()-0.5)*4, life:22, color, r:2});
+  }
+}
+function spawnBubble(x,y){
+  particles.push({x,y,vx:(Math.random()-0.5)*0.6, vy:-1-Math.random()*1.2, life:70+Math.random()*40, color:'rgba(220,246,242,0.5)', r:1.5+Math.random()*2, bubble:true});
+}
+
+// ---------- Player Update ----------
+function updatePlayer(){
+  let ax=0, ay=0;
+  if(player.hurtKnock<=0){
+    if(keys['ArrowLeft']||keys['KeyA']) ax=-1;
+    if(keys['ArrowRight']||keys['KeyD']) ax=1;
+    if(keys['ArrowUp']||keys['KeyW']) ay=-1;
+    if(keys['ArrowDown']||keys['KeyS']) ay=1;
+  }
+  const sprint = (keys['ShiftLeft']||keys['ShiftRight']) && (ax!==0||ay!==0);
+  const accel = 0.55;
+  const maxSpeed = sprint ? 5.4 : 3.3;
+
+  if(ax!==0||ay!==0){
+    const len = Math.hypot(ax,ay)||1;
+    player.vx += (ax/len)*accel;
+    player.vy += (ay/len)*accel;
+    if(ax!==0) player.facing = ax;
+  }
+  player.vx *= 0.9;
+  player.vy *= 0.9;
+  const sp = Math.hypot(player.vx,player.vy);
+  if(sp>maxSpeed){ player.vx = player.vx/sp*maxSpeed; player.vy = player.vy/sp*maxSpeed; }
+
+  if(player.hurtKnock>0){ player.hurtKnock--; }
+
+  player.x += player.vx;
+  player.y += player.vy;
+  player.x = clamp(player.x, 4, W-player.w-4);
+  player.y = clamp(player.y, 4, LEVEL_HEIGHT-player.h-4);
+
+  player.tilt = clamp(player.vy*2.2, -22, 22);
+
+  // rock collisions (push out)
+  const pb = {x:player.x, y:player.y, w:player.w, h:player.h};
+  for(const r of rocks){
+    if(rectsOverlap(pb, r)){
+      const overlapX = Math.min(pb.x+pb.w-r.x, r.x+r.w-pb.x);
+      const overlapY = Math.min(pb.y+pb.h-r.y, r.y+r.h-pb.y);
+      if(overlapX<overlapY){
+        if(pb.x < r.x) player.x -= overlapX; else player.x += overlapX;
+        player.vx *= -0.2;
+      } else {
+        if(pb.y < r.y) player.y -= overlapY; else player.y += overlapY;
+        player.vy *= -0.2;
+      }
+    }
+  }
+
+  // oxygen drain
+  const drainRate = sprint ? 0.12 : 0.055;
+  player.o2 = Math.max(0, player.o2 - drainRate);
+  if(player.o2<=0){
+    player.hp -= 0.045;
+    if(frameCount%40===0) spawnBurst(player.x+player.w/2, player.y+player.h/2, 'rgba(224,90,79,0.7)', 3);
+  }
+  if(player.hp<=0){
+    loseLife('DROWNED — YOUR AIR RAN OUT');
+  }
+
+  if(player.invuln>0) player.invuln--;
+
+  // ambient exhale bubbles
+  player.bubbleTimer++;
+  if(player.bubbleTimer>18){ player.bubbleTimer=0; spawnBubble(player.x+player.w/2, player.y+4); }
+
+  // camera
+  const targetCam = player.y - H*0.42;
+  camY += (targetCam-camY)*0.12;
+  camY = clamp(camY, 0, LEVEL_HEIGHT-H);
+
+  document.getElementById('depth').textContent = Math.floor(player.y/8)+'m';
+
+  // flare trigger
+  if((keys['KeyX']||keys['KeyJ']) && flares>0 && flareBurst<=0){
+    flares--;
+    document.getElementById('flares').textContent = String(flares).padStart(2,'0');
+    flareBurst = 26;
+    triggerFlare();
+  }
+  if(flareBurst>0) flareBurst--;
+
+  // win check
+  if(player.y > WIN_Y && state==='play'){
+    winLevel();
+  }
+}
+
+function triggerFlare(){
+  spawnBurst(player.x+player.w/2, player.y+player.h/2, 'rgba(224,192,105,0.9)', 18);
+  const cx = player.x+player.w/2, cy=player.y+player.h/2;
+  const radius = 200;
+  for(const j of jellies){
+    if(!j.alive) continue;
+    const d = Math.hypot(j.x-cx, j.y-cy);
+    if(d<radius){ j.baseX += (j.x>cx?1:-1)*60; }
+  }
+  for(const sp of specters){
+    if(!sp.alive) continue;
+    const d = Math.hypot(sp.x-cx, sp.y-cy);
+    if(d<radius){ sp.stun = 130; }
+  }
+  for(const sh of sharks){
+    const d = Math.hypot(sh.x-cx, sh.y-cy);
+    if(d<radius){ sh.vx *= -1; }
+  }
+}
+
+function damagePlayer(amount){
+  if(player.invuln>0) return;
+  player.hp -= amount;
+  player.invuln = 60;
+  player.hurtKnock = 10;
+  player.vx += -player.facing*3;
+  player.vy -= 1.5;
+  spawnBurst(player.x+player.w/2, player.y+player.h/2, 'rgba(224,90,79,0.8)', 8);
+  flashDrown(0.25);
+  if(player.hp<=0){
+    loseLife('THE DEPTHS TOOK YOU');
+  }
+}
+
+function instantDrown(){
+  flashDrown(0.85);
+  loseLife('A COLD HAND FOUND YOU IN THE DARK');
+}
+
+function flashDrown(intensity){
+  const el = document.getElementById('drownFlash');
+  el.style.background = 'radial-gradient(ellipse at center, rgba(207,233,228,'+ (intensity*0.5) +') 0%, rgba(6,20,26,'+intensity+') 100%)';
+  el.style.opacity = 1;
+  setTimeout(()=>{ el.style.opacity=0; }, 220);
+}
+
+function loseLife(reason){
+  lives--;
+  document.getElementById('lives').textContent = String(lives).padStart(2,'0');
+  if(lives<=0){
+    gameOver(reason);
+  } else {
+    player.hp = player.maxHp;
+    player.o2 = player.maxO2*0.6;
+    player.x = player.spawnX;
+    player.y = Math.max(60, player.y - 400); // pushed back up toward surface a bit
+    player.vx=0; player.vy=0; player.invuln=110;
+    showMsg(reason, 90);
+  }
+}
+
+// ---------- Entities Update ----------
+function updateJellies(){
+  for(const j of jellies){
+    if(!j.alive) continue;
+    j.t += 0.03;
+    j.x = j.baseX + Math.sin(j.t)*22;
+    j.baseX += (j.baseX - j.x)*0; // no-op keep baseX stable, drift handled by flare pushes decaying
+    j.baseX += (j.x - j.baseX)*0.002;
+    const jb = {x:j.x-10, y:j.y-12, w:20, h:24};
+    const pb = {x:player.x, y:player.y, w:player.w, h:player.h};
+    if(player.invuln<=0 && rectsOverlap(jb,pb)){
+      damagePlayer(2);
+    }
+  }
+}
+function updateSharks(){
+  for(const sh of sharks){
+    if(!sh.alive) continue;
+    sh.x += sh.vx;
+    if(sh.x<sh.left){ sh.x=sh.left; sh.vx=Math.abs(sh.vx); }
+    if(sh.x>sh.right){ sh.x=sh.right; sh.vx=-Math.abs(sh.vx); }
+    const sb = {x:sh.x-24, y:sh.y-12, w:48, h:24};
+    const pb = {x:player.x, y:player.y, w:player.w, h:player.h};
+    if(player.invuln<=0 && rectsOverlap(sb,pb)){
+      damagePlayer(4);
+    }
+  }
+}
+function updateSpecters(){
+  for(const sp of specters){
+    if(!sp.alive) continue;
+    if(sp.stun>0){ sp.stun--; }
+    sp.t += 0.02;
+    const cx = player.x+player.w/2, cy=player.y+player.h/2;
+    const d = Math.hypot(sp.x-cx, sp.y-cy);
+    if(sp.stun<=0){
+      if(d < 260 && d>2){
+        sp.x += (cx-sp.x)/d * 0.55;
+        sp.y += (cy-sp.y)/d * 0.55;
+      } else {
+        sp.y = sp.baseY + Math.sin(sp.t)*30;
+      }
+    }
+    const spb = {x:sp.x-11, y:sp.y-16, w:22, h:32};
+    const pb = {x:player.x, y:player.y, w:player.w, h:player.h};
+    if(player.invuln<=0 && sp.stun<=0 && rectsOverlap(spb,pb)){
+      instantDrown();
+    }
+  }
+}
+
+function updatePickups(){
+  const pb = {x:player.x, y:player.y, w:player.w, h:player.h};
+  for(const o of oxyTanks){
+    if(!o.alive) continue;
+    const ob = {x:o.x-11,y:o.y-14,w:22,h:28};
+    if(rectsOverlap(ob,pb)){
+      o.alive=false;
+      player.o2 = Math.min(player.maxO2, player.o2+42);
+      addScore(30);
+      spawnBurst(o.x,o.y,'rgba(79,214,224,0.9)',10);
+      showMsg('AIR REPLENISHED', 50);
+    }
+  }
+  for(const p of pearls){
+    if(!p.alive) continue;
+    const pbx = {x:p.x-7,y:p.y-7,w:14,h:14};
+    if(rectsOverlap(pbx,pb)){
+      p.alive=false;
+      addScore(p.val);
+      spawnBurst(p.x,p.y,'rgba(224,192,105,0.9)',6);
+    }
+  }
+  for(const f of flareItems){
+    if(!f.alive) continue;
+    const fb = {x:f.x-9,y:f.y-9,w:18,h:18};
+    if(rectsOverlap(fb,pb)){
+      f.alive=false;
+      flares = Math.min(5, flares+1);
+      document.getElementById('flares').textContent = String(flares).padStart(2,'0');
+      addScore(60);
+      spawnBurst(f.x,f.y,'rgba(224,192,105,1)',10);
+    }
+  }
+}
+
+function updateParticles(){
+  for(const pt of particles){
+    pt.x+=pt.vx; pt.y+=pt.vy;
+    if(!pt.bubble) pt.vy+=0.05;
+    pt.life--;
+  }
+  particles = particles.filter(p=>p.life>0);
+  // ambient random bubbles from below
+  if(frameCount%14===0){
+    spawnBubble(40+Math.random()*(W-80), camY+H+10);
+  }
+}
+
+// ---------- Draw ----------
+function bgColorAt(f){
+  // f: 0 surface -> 1 abyss
+  const stops = [
+    {f:0.0, c:[130,205,214]},
+    {f:0.15,c:[46,140,158]},
+    {f:0.4, c:[18,74,92]},
+    {f:0.65,c:[8,34,46]},
+    {f:0.85,c:[3,14,20]},
+    {f:1.0, c:[1,4,8]},
+  ];
+  for(let i=0;i<stops.length-1;i++){
+    if(f>=stops[i].f && f<=stops[i+1].f){
+      const t=(f-stops[i].f)/(stops[i+1].f-stops[i].f);
+      const a=stops[i].c,b=stops[i+1].c;
+      return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+    }
+  }
+  return stops[stops.length-1].c;
+}
+
+function drawBackground(){
+  const fTop = depthFrac(camY);
+  const fBot = depthFrac(camY+H);
+  const cTop = bgColorAt(fTop), cBot = bgColorAt(fBot);
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, `rgb(${cTop[0]|0},${cTop[1]|0},${cTop[2]|0})`);
+  g.addColorStop(1, `rgb(${cBot[0]|0},${cBot[1]|0},${cBot[2]|0})`);
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,W,H);
+
+  // sun rays near surface
+  if(fTop<0.35){
+    ctx.save();
+    ctx.globalAlpha = 0.10 * (1-fTop/0.35);
+    ctx.fillStyle = '#eafcff';
+    for(let i=0;i<5;i++){
+      const rx = (i*220 - (camY*0.15))%(W+300) - 150;
+      ctx.beginPath();
+      ctx.moveTo(rx, 0);
+      ctx.lineTo(rx+70, 0);
+      ctx.lineTo(rx-40, H);
+      ctx.lineTo(rx-120, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // bioluminescent motes deep down
+  if(fBot>0.55){
+    ctx.save();
+    for(let i=0;i<18;i++){
+      const my = (i*271 + frameCount*0.3) % H;
+      const mx = (i*137)%W + Math.sin(frameCount*0.02+i)*10;
+      ctx.globalAlpha = 0.25+0.2*Math.sin(frameCount*0.05+i);
+      ctx.fillStyle='#4fd6e0';
+      ctx.beginPath(); ctx.arc(mx,my,1.6,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // depth vignette
+  const vg = ctx.createRadialGradient(W/2,H/2,H*0.25,W/2,H/2,H*0.85);
+  vg.addColorStop(0,'rgba(0,0,0,0)');
+  vg.addColorStop(1,`rgba(0,0,0,${0.15+fBot*0.45})`);
+  ctx.fillStyle=vg;
+  ctx.fillRect(0,0,W,H);
+}
+
+function drawRocks(){
+  for(const r of rocks){
+    const ry = r.y-camY;
+    if(ry+r.h<0||ry>H) continue;
+    const grad = ctx.createLinearGradient(r.x,ry,r.x,ry+r.h);
+    grad.addColorStop(0,'#233b3f');
+    grad.addColorStop(1,'#0d1c1f');
+    ctx.fillStyle=grad;
+    ctx.beginPath();
+    ctx.moveTo(r.x, ry+r.h);
+    ctx.lineTo(r.x, ry+14);
+    ctx.lineTo(r.x+r.w*0.3, ry);
+    ctx.lineTo(r.x+r.w*0.7, ry+6);
+    ctx.lineTo(r.x+r.w, ry+18);
+    ctx.lineTo(r.x+r.w, ry+r.h);
+    ctx.closePath();
+    ctx.fill();
+    // kelp strands on rocks (shallow only visually simple)
+    ctx.strokeStyle='rgba(46,120,90,0.5)';
+    ctx.lineWidth=3;
+    for(let k=0;k<3;k++){
+      const kx = r.x+10+k*(r.w-20)/3;
+      ctx.beginPath();
+      ctx.moveTo(kx, ry);
+      ctx.quadraticCurveTo(kx+Math.sin(frameCount*0.03+k)*10, ry-20, kx+Math.sin(frameCount*0.03+k)*6, ry-40);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawOxyTank(o){
+  if(!o.alive) return;
+  const x=o.x, y=o.y-camY;
+  if(y<-30||y>H+30) return;
+  ctx.save();
+  ctx.translate(x,y);
+  const bob = Math.sin(frameCount*0.05 + x)*3;
+  ctx.translate(0,bob);
+  ctx.fillStyle='#d0d8d6';
+  ctx.fillRect(-7,-14,14,26);
+  ctx.fillStyle='#4fd6e0';
+  ctx.fillRect(-7,-14,14,6);
+  ctx.fillStyle='#0c6472';
+  ctx.fillRect(-2,-18,4,6);
+  ctx.save();
+  ctx.globalAlpha=0.5;
+  ctx.shadowColor='#4fd6e0'; ctx.shadowBlur=12;
+  ctx.fillStyle='#4fd6e0';
+  ctx.beginPath(); ctx.arc(0,0,3,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawPearl(p){
+  if(!p.alive) return;
+  const x=p.x, y=p.y-camY;
+  if(y<-20||y>H+20) return;
+  ctx.save();
+  ctx.translate(x,y+Math.sin(frameCount*0.06+x)*2);
+  ctx.fillStyle = p.val>100 ? '#e0c069' : '#f2ede0';
+  ctx.shadowColor = p.val>100 ? '#e0c069' : '#cfd8d4';
+  ctx.shadowBlur=8;
+  ctx.beginPath(); ctx.arc(0,0, p.val>100?5:4,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawFlareItem(f){
+  if(!f.alive) return;
+  const x=f.x, y=f.y-camY;
+  if(y<-20||y>H+20) return;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(Math.sin(frameCount*0.04+x)*0.2);
+  ctx.fillStyle='#e0c069';
+  ctx.shadowColor='#e0c069'; ctx.shadowBlur=10;
+  ctx.fillRect(-3,-10,6,20);
+  ctx.fillStyle='#7a1f1f';
+  ctx.fillRect(-3,-10,6,5);
+  ctx.restore();
+}
+
+function drawJelly(j){
+  if(!j.alive) return;
+  const x=j.x, y=j.y-camY;
+  if(y<-40||y>H+40) return;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.globalAlpha=0.75;
+  ctx.fillStyle='#dfa8d6';
+  ctx.shadowColor='#dfa8d6'; ctx.shadowBlur=10;
+  ctx.beginPath();
+  ctx.arc(0,0,10,Math.PI,0);
+  ctx.fill();
+  ctx.strokeStyle='rgba(223,168,214,0.6)';
+  ctx.lineWidth=1.5;
+  for(let i=-2;i<=2;i++){
+    const tx = i*4;
+    ctx.beginPath();
+    ctx.moveTo(tx,2);
+    ctx.quadraticCurveTo(tx+Math.sin(frameCount*0.1+i)*4, 12, tx+Math.sin(frameCount*0.1+i)*3, 22);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawShark(sh){
+  if(!sh.alive) return;
+  const x=sh.x, y=sh.y-camY;
+  if(y<-40||y>H+40) return;
+  const dir = sh.vx>0?1:-1;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(dir,1);
+  ctx.fillStyle='#3a4a52';
+  ctx.beginPath();
+  ctx.moveTo(-24,0);
+  ctx.quadraticCurveTo(0,-13,24,0);
+  ctx.quadraticCurveTo(0,10,-24,0);
+  ctx.fill();
+  // tail
+  ctx.beginPath();
+  ctx.moveTo(-24,0); ctx.lineTo(-34,-9); ctx.lineTo(-34,9); ctx.closePath(); ctx.fill();
+  // fin
+  ctx.beginPath();
+  ctx.moveTo(-2,-6); ctx.lineTo(4,-16); ctx.lineTo(10,-6); ctx.closePath(); ctx.fill();
+  // eye
+  ctx.fillStyle='#e05a4f';
+  ctx.beginPath(); ctx.arc(14,-2,1.6,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawSpecter(sp){
+  if(!sp.alive) return;
+  const x=sp.x, y=sp.y-camY;
+  if(y<-60||y>H+60) return;
+  ctx.save();
+  ctx.translate(x,y);
+  const flick = sp.stun>0 ? 0.15 : 0.4 + 0.1*Math.sin(frameCount*0.08);
+  ctx.globalAlpha = flick;
+  ctx.fillStyle='#cfe9e4';
+  ctx.shadowColor='#cfe9e4'; ctx.shadowBlur = sp.stun>0?4:16;
+  // robe
+  ctx.beginPath();
+  ctx.moveTo(-12,-10);
+  ctx.quadraticCurveTo(-16, 20, -8+Math.sin(frameCount*0.1)*3, 30);
+  ctx.lineTo(8+Math.sin(frameCount*0.1+1)*3,30);
+  ctx.quadraticCurveTo(16,20,12,-10);
+  ctx.quadraticCurveTo(0,-20,-12,-10);
+  ctx.fill();
+  // face void
+  ctx.globalAlpha = flick+0.2;
+  ctx.fillStyle='#04141a';
+  ctx.beginPath(); ctx.arc(0,-6,7,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#8fd8d0';
+  ctx.beginPath(); ctx.arc(-3,-7,1.4,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(3,-7,1.4,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawParticles(){
+  for(const p of particles){
+    const x=p.x, y=p.y-camY;
+    if(y<-10||y>H+10) continue;
+    ctx.globalAlpha = Math.max(0, p.bubble ? p.life/110 : p.life/22);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(x,y,p.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawFlarePulse(){
+  if(flareBurst<=0) return;
+  const t = 1-(flareBurst/26);
+  const x = player.x+player.w/2, y=player.y+player.h/2-camY;
+  ctx.save();
+  ctx.globalAlpha = (1-t)*0.5;
+  ctx.strokeStyle='#e0c069';
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.arc(x,y, 200*t, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawWreckGate(){
+  const gy = WIN_Y - camY;
+  if(gy>H+100||gy<-200) return;
+  ctx.save();
+  ctx.translate(W/2, gy);
+  ctx.fillStyle='#1c1712';
+  ctx.beginPath();
+  ctx.moveTo(-140,60);
+  ctx.lineTo(-100,-40);
+  ctx.lineTo(100,-40);
+  ctx.lineTo(140,60);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle='#0a0806';
+  ctx.beginPath();
+  ctx.ellipse(0,10,60,34,0,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle='#3a2f22';
+  ctx.lineWidth=3;
+  ctx.beginPath(); ctx.ellipse(0,10,60,34,0,0,Math.PI*2); ctx.stroke();
+  // glow beckoning from hatch
+  ctx.globalAlpha=0.4;
+  ctx.fillStyle='#e0c069';
+  ctx.shadowColor='#e0c069'; ctx.shadowBlur=30;
+  ctx.beginPath(); ctx.ellipse(0,10,40,20,0,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawPlayer(){
+  const x = player.x, y = player.y-camY;
+  ctx.save();
+  if(player.invuln>0 && Math.floor(player.invuln/4)%2===0){ ctx.globalAlpha=0.4; }
+  ctx.translate(x+player.w/2, y+player.h/2);
+  ctx.rotate(player.tilt*Math.PI/180);
+  ctx.scale(player.facing,1);
+
+  // fins
+  ctx.fillStyle='#e0c069';
+  ctx.beginPath();
+  ctx.moveTo(-4,12); ctx.lineTo(-14,20); ctx.lineTo(-2,17); ctx.closePath(); ctx.fill();
+
+  // body wetsuit
+  ctx.fillStyle='#0c6472';
+  ctx.beginPath();
+  ctx.ellipse(0,2,9,15,0,0,Math.PI*2);
+  ctx.fill();
+
+  // tank
+  ctx.fillStyle='#7f8b8a';
+  ctx.fillRect(-13,-6,6,18);
+
+  // head + mask
+  ctx.fillStyle='#e8c9a8';
+  ctx.beginPath(); ctx.arc(0,-14,7,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#193238';
+  ctx.beginPath(); ctx.ellipse(2,-14,5,4.5,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#4fd6e0';
+  ctx.beginPath(); ctx.arc(3,-14,2,0,Math.PI*2); ctx.fill();
+
+  // arms
+  ctx.strokeStyle='#0c6472';
+  ctx.lineWidth=5;
+  ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(6,0); ctx.lineTo(16, -4+Math.sin(frameCount*0.15)*3);
+  ctx.stroke();
+
+  ctx.restore();
+  ctx.globalAlpha=1;
+}
+
+function updateHUD(){
+  document.getElementById('o2Fill').style.width = Math.max(0,player.o2)+'%';
+  document.getElementById('hpFill').style.width = Math.max(0,(player.hp/player.maxHp*100))+'%';
+  if(player.o2<25){
+    document.getElementById('o2Fill').style.background = 'linear-gradient(90deg,#7a1f1f,#e05a4f)';
+  } else {
+    document.getElementById('o2Fill').style.background = 'linear-gradient(90deg,#0c6472,#4fd6e0)';
+  }
+}
+
+// ---------- Main Loop ----------
+function loop(){
+  frameCount++;
+  if(state==='play'){
+    updatePlayer();
+    updateJellies();
+    updateSharks();
+    updateSpecters();
+    updatePickups();
+    updateParticles();
+    updateHUD();
+    if(msgTimer>0){ msgTimer--; if(msgTimer<=0) document.getElementById('msgBanner').style.opacity=0; }
+  }
+
+  drawBackground();
+  drawRocks();
+  for(const o of oxyTanks) drawOxyTank(o);
+  for(const p of pearls) drawPearl(p);
+  for(const f of flareItems) drawFlareItem(f);
+  drawWreckGate();
+  for(const j of jellies) drawJelly(j);
+  for(const sh of sharks) drawShark(sh);
+  for(const sp of specters) drawSpecter(sp);
+  drawParticles();
+  if(state==='play' || state==='dead' || state==='win'){ drawPlayer(); drawFlarePulse(); }
+
+  requestAnimationFrame(loop);
+}
+
+// ---------- Flow ----------
+function startGame(){
+  document.getElementById('titleScreen').classList.add('hidden');
+  document.getElementById('deathScreen').classList.add('hidden');
+  document.getElementById('winScreen').classList.add('hidden');
+  resetLevel();
+  state='play';
+  showMsg('DIVE I — THE SUNLIT SHALLOWS', 140);
+}
+
+function resetLevel(){
+  player.x=W/2-11; player.y=60; player.vx=0; player.vy=0;
+  player.hp=player.maxHp; player.o2=player.maxO2; player.invuln=0; player.hurtKnock=0;
+  score=0; lives=3; flares=1;
+  addScore(0);
+  document.getElementById('lives').textContent='03';
+  document.getElementById('flares').textContent='01';
+  for(const o of oxyTanks) o.alive=true;
+  for(const p of pearls) p.alive=true;
+  for(const f of flareItems) f.alive=true;
+  for(const j of jellies) j.alive=true;
+  for(const sh of sharks) sh.alive=true;
+  for(const sp of specters){ sp.alive=true; sp.stun=0; }
+  particles=[];
+  camY=0;
+}
+
+function gameOver(reason){
+  state='dead';
+  document.getElementById('deathHint').textContent = reason || 'The surface feels so far now...';
+  document.getElementById('deathScreen').classList.remove('hidden');
+}
+
+function winLevel(){
+  state='win';
+  document.getElementById('finalScore').textContent = String(score).padStart(6,'0');
+  document.getElementById('winScreen').classList.remove('hidden');
+}
+
+function retry(){
+  document.getElementById('deathScreen').classList.add('hidden');
+  document.getElementById('winScreen').classList.add('hidden');
+  document.getElementById('titleScreen').classList.remove('hidden');
+  state='title';
+}
+
+document.getElementById('retryBtn').addEventListener('click', retry);
+document.getElementById('againBtn').addEventListener('click', retry);
+cvs.addEventListener('click', ()=>{ if(state==='title') startGame(); });
+
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
