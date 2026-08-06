@@ -1,0 +1,36 @@
+{
+  "window": {
+    "width": 1280,
+    "height": 720,
+    "title": "Abyss Diver",
+    "fps": 60
+  },
+  "world": {
+    "tile_size": 64,
+    "gravity": 0.0,
+    "water_drag": 0.92
+  },
+  "player": {
+    "speed": 220.0,
+    "burst_force": 420.0,
+    "inertia": 0.08,
+    "max_health": 100,
+    "max_oxygen": 100.0,
+    "oxygen_drain_per_sec": 3.5,
+    "surface_refill_per_sec": 20.0,
+    "harpoon_cooldown": 0.25
+  },
+  "lighting": {
+    "ambient_alpha": 185,
+    "flashlight_length": 260,
+    "flashlight_angle": 0.55
+  },
+  "parallax": {
+    "layers": [
+      { "speed": 0.1, "color": [7, 18, 40] },
+      { "speed": 0.25, "color": [10, 32, 62] },
+      { "speed": 0.45, "color": [14, 50, 88] }
+    ]
+  },
+  "levels": ["level_01", "level_02", "boss_arena"]
+}
