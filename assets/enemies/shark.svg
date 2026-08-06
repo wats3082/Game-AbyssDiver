@@ -1,0 +1,66 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ocean" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2AA9D6"/>
+      <stop offset="100%" stop-color="#083E5C"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7A8B99"/>
+      <stop offset="55%" stop-color="#4A5A68"/>
+      <stop offset="100%" stop-color="#F5F5F0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="400" fill="url(#ocean)"/>
+
+  <!-- light rays -->
+  <g opacity="0.15" stroke="#FFFFFF" stroke-width="10">
+    <line x1="60" y1="0" x2="20" y2="120"/>
+    <line x1="140" y1="0" x2="110" y2="100"/>
+    <line x1="320" y1="0" x2="360" y2="110"/>
+  </g>
+
+  <!-- small fish background -->
+  <g opacity="0.6">
+    <ellipse cx="60" cy="320" rx="10" ry="5" fill="#F2C14E"/>
+    <path d="M50 320 L40 315 L40 325 Z" fill="#F2C14E"/>
+    <ellipse cx="340" cy="300" rx="8" ry="4" fill="#F2C14E"/>
+    <path d="M332 300 L324 296 L324 304 Z" fill="#F2C14E"/>
+  </g>
+
+  <!-- tail fin -->
+  <path d="M60 190 Q20 150 15 110 Q45 130 65 155 Q60 175 60 190 Z" fill="url(#body)"/>
+  <path d="M60 210 Q20 235 10 270 Q45 255 65 230 Q62 218 60 210 Z" fill="url(#body)"/>
+
+  <!-- body -->
+  <path d="M60 200
+           C90 140 180 110 260 130
+           C320 145 365 175 385 200
+           C365 225 320 255 260 270
+           C180 290 90 260 60 200 Z" fill="url(#body)"/>
+
+  <!-- belly highlight -->
+  <path d="M75 210 C130 255 210 268 260 260 C220 275 150 278 100 250 C85 240 78 225 75 210 Z" fill="#F5F5F0" opacity="0.8"/>
+
+  <!-- dorsal fin -->
+  <path d="M195 132 Q210 70 240 60 Q235 105 225 135 Z" fill="url(#body)"/>
+
+  <!-- pectoral fin -->
+  <path d="M210 220 Q220 270 195 300 Q180 265 185 225 Z" fill="url(#body)"/>
+
+  <!-- gills -->
+  <g stroke="#2E3B44" stroke-width="3" opacity="0.6">
+    <path d="M270 155 L262 195"/>
+    <path d="M282 158 L275 198"/>
+    <path d="M294 162 L288 200"/>
+  </g>
+
+  <!-- eye -->
+  <circle cx="335" cy="175" r="7" fill="#0B0D12"/>
+  <circle cx="337" cy="172" r="2" fill="#fff"/>
+
+  <!-- mouth -->
+  <path d="M340 205 Q370 210 380 200 Q365 225 335 220 Z" fill="#0B0D12"/>
+  <path d="M340 205 Q360 212 375 205" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <path d="M338 214 Q358 220 372 213" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+</svg>

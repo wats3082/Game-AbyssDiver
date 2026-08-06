@@ -1,0 +1,66 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="moon" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F3F4F6"/>
+      <stop offset="100%" stop-color="#D1D5DB"/>
+    </radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E1B3A"/>
+      <stop offset="100%" stop-color="#3B2F5C"/>
+    </linearGradient>
+    <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#374151"/>
+      <stop offset="100%" stop-color="#0B0D12"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="400" fill="url(#sky)"/>
+  <circle cx="300" cy="80" r="45" fill="url(#moon)"/>
+  <circle cx="60" cy="60" r="2" fill="#fff" opacity="0.8"/>
+  <circle cx="100" cy="40" r="1.5" fill="#fff" opacity="0.7"/>
+  <circle cx="150" cy="90" r="2" fill="#fff" opacity="0.6"/>
+  <circle cx="330" cy="150" r="1.5" fill="#fff" opacity="0.7"/>
+
+  <!-- ground mist -->
+  <ellipse cx="200" cy="380" rx="220" ry="30" fill="#4B4470" opacity="0.5"/>
+
+  <!-- robe body -->
+  <path d="M200 130
+           C150 150 120 210 115 280
+           C112 320 120 360 140 385
+           L260 385
+           C280 360 288 320 285 280
+           C280 210 250 150 200 130 Z" fill="url(#robe)"/>
+
+  <!-- robe folds -->
+  <path d="M160 220 C150 270 150 330 165 380" stroke="#000" stroke-width="4" fill="none" opacity="0.5"/>
+  <path d="M240 220 C250 270 250 330 235 380" stroke="#000" stroke-width="4" fill="none" opacity="0.5"/>
+  <path d="M200 200 C198 260 198 330 200 385" stroke="#000" stroke-width="3" fill="none" opacity="0.4"/>
+
+  <!-- hood -->
+  <path d="M200 90
+           C160 90 135 130 138 175
+           C140 195 155 205 165 190
+           C170 160 185 140 200 140
+           C215 140 230 160 235 190
+           C245 205 260 195 262 175
+           C265 130 240 90 200 90 Z" fill="url(#robe)"/>
+
+  <!-- hood inner shadow / face void -->
+  <ellipse cx="200" cy="175" rx="38" ry="42" fill="#050507"/>
+
+  <!-- skull glow eyes -->
+  <ellipse cx="185" cy="170" rx="7" ry="9" fill="#7CF5C4"/>
+  <ellipse cx="215" cy="170" rx="7" ry="9" fill="#7CF5C4"/>
+  <path d="M185 170 Q200 145 215 170" stroke="#7CF5C4" stroke-width="2" fill="none" opacity="0.4"/>
+
+  <!-- scythe handle -->
+  <line x1="90" y1="380" x2="330" y2="60" stroke="#5B3A21" stroke-width="8" stroke-linecap="round"/>
+  <!-- scythe blade -->
+  <path d="M330 60 C370 40 385 75 355 100 C330 120 300 105 300 90 C305 75 315 65 330 60 Z" fill="#C7CDD6"/>
+  <path d="M330 60 C365 45 378 72 355 95" fill="none" stroke="#8A93A0" stroke-width="3"/>
+
+  <!-- arm holding scythe -->
+  <path d="M200 220 Q160 250 130 300 Q145 315 165 300 Q185 260 220 235 Z" fill="url(#robe)"/>
+  <path d="M120 300 L100 330 L118 340 L138 308 Z" fill="#1A1D22"/>
+</svg>
