@@ -1,24 +1,53 @@
-# Abyssal Descent
+# Abyss Diver
 
-A deep-sea diving game built with HTML5 Canvas. Navigate the ocean depths, collect treasures, and survive the abyss.
+Abyss Diver is now a web-first JavaScript game for GitHub Pages. It keeps the underwater survival-horror tone from the design docs while replacing the incomplete pygame-ce scaffold with a default browser entrypoint.
 
-## Play Online
+## Structure
 
-Visit [https://wats3082.github.io/Game-AbyssDiver](https://wats3082.github.io/Game-AbyssDiver) to play.
+```text
+index.html
+package.json
+src/
+  main.js
+  config.js
+  scenes/
+    BootScene.js
+    Level1Scene.js
+    GameOverScene.js
+  entities/
+    Diver.js
+    Shark.js
+    GrimReaper.js
+assets/
+  diver/
+  enemies/
+  backgrounds/
+  sounds/
+```
 
-## How to Play
+## Play
 
-- Use **Arrow Keys** or **WASD** to navigate
-- Avoid obstacles and enemies
-- Collect treasures to increase your score
-- Survive and reach the deep end to win
+Open the published GitHub Pages site or run locally:
 
-## Features
+```bash
+npm start
+```
 
-- Atmospheric deep-sea environment
-- Retro-style pixel art
-- Ambient soundscapes
-- Progressive difficulty
-- Score tracking
+Then visit `http://localhost:4173`.
 
-Enjoy your descent into the abyss!
+## Controls
+
+- `WASD` or arrow keys: swim
+- `Shift` or `Space`: burst swim
+- Left click: fire harpoon
+- Right click: focus flashlight
+
+## Demo goal
+
+Collect all six relic caches in the reef, survive sharks and the stalking reaper, then return to the surface.
+
+## Notes
+
+- `art_style.md` and `Abyss_Diver_Game_Design.md` remain the atmosphere and gameplay references.
+- Placeholder gameplay assets live under `assets/`.
+- Reference artwork should stay separate from gameplay assets.

@@ -1,0 +1,13 @@
+{
+  "name": "abyss-diver",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve . -l 4173",
+    "check": "node --check src/main.js && node --check src/config.js && node --check src/scenes/BootScene.js && node --check src/scenes/Level1Scene.js && node --check src/scenes/GameOverScene.js && node --check src/entities/Diver.js && node --check src/entities/Shark.js && node --check src/entities/GrimReaper.js"
+  },
+  "devDependencies": {
+    "serve": "^14.2.6"
+  }
+}
